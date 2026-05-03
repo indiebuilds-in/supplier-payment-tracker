@@ -1,0 +1,238 @@
+.dashboard-view {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.stat-card {
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.stat-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-info h3 {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  margin-bottom: 4px;
+}
+
+.stat-trend {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.dashboard-content {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 20px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.panel-header h2 {
+  font-size: 1.25rem;
+}
+
+.view-all {
+  font-size: 0.85rem;
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.recent-activity {
+  padding: 24px;
+}
+
+.invoice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.invoice-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.invoice-item:last-child {
+  border-bottom: none;
+}
+
+.inv-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.inv-supplier {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.inv-number {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.inv-amount {
+  font-weight: 600;
+}
+
+.inv-status {
+  font-size: 0.7rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.inv-status.pending { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+.inv-status.paid { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+.inv-status.overdue { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+
+.payment-chart {
+  padding: 24px;
+}
+
+.chart-placeholder {
+  height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: 20px;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 100%;
+  padding-bottom: 20px;
+}
+
+.bar {
+  width: 30px;
+  background: linear-gradient(to top, var(--accent-secondary), var(--accent-primary));
+  border-radius: 6px 6px 0 0;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.bar:hover {
+  opacity: 1;
+  box-shadow: 0 0 15px var(--accent-glow);
+}
+
+.labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.empty-state {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 40px 0;
+}
+
+@media (max-width: 1200px) {
+  .dashboard-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 16px;
+    gap: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .stat-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .stat-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .stat-info h3 {
+    font-size: 0.75rem;
+  }
+
+  .stat-value {
+    font-size: 1.4rem;
+  }
+
+  .stat-trend {
+    font-size: 0.7rem;
+  }
+
+  .recent-activity,
+  .payment-chart {
+    padding: 16px;
+  }
+
+  .panel-header h2 {
+    font-size: 1rem;
+  }
+
+  .invoice-item {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 12px;
+  }
+
+  .inv-amount {
+    margin-left: auto;
+  }
+
+  .chart-placeholder {
+    height: 200px;
+  }
+
+  .bar {
+    width: 20px;
+  }
+}

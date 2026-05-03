@@ -1,0 +1,115 @@
+.app-container {
+  display: flex;
+  min-height: 100vh;
+  padding: 20px;
+  gap: 20px;
+}
+
+.main-content {
+  flex: 1;
+  margin-left: calc(var(--sidebar-width) + 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.main-header {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--border-radius);
+}
+
+.header-search input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  padding: 10px 20px;
+  width: 300px;
+  color: white;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.header-search input:focus {
+  border-color: var(--accent-primary);
+  width: 350px;
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  background: var(--bg-tertiary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: var(--accent-primary);
+  border: 2px solid var(--accent-primary);
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.user-role {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.page-container {
+  flex: 1;
+}
+
+@media (max-width: 1024px) {
+  .main-content {
+    margin-left: 100px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    padding: 10px;
+    padding-bottom: 80px;
+  }
+  .main-content {
+    margin-left: 0;
+  }
+  .main-header {
+    flex-direction: column-reverse;
+    height: auto;
+    padding: 16px;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .header-search {
+    width: 100%;
+  }
+  .header-search input {
+    width: 100%;
+  }
+  .header-search input:focus {
+    width: 100%;
+  }
+  .user-profile {
+    justify-content: space-between;
+  }
+}
