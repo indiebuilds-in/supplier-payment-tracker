@@ -113,28 +113,28 @@ const Dashboard = () => {
           title="Total Outstanding" 
           value={`$${stats.totalOutstanding.toLocaleString()}`} 
           icon={<Clock size={24} />} 
-          trend="+12%" 
+          trend={stats.totalOutstanding > 0 ? "+12%" : "0%"} 
           color="#6366f1" 
         />
         <StatCard 
           title="Total Paid" 
           value={`$${stats.totalPaid.toLocaleString()}`} 
           icon={<CheckCircle size={24} />} 
-          trend="+8%" 
+          trend={stats.totalPaid > 0 ? "+8%" : "0%"} 
           color="#10b981" 
         />
         <StatCard 
           title="Suppliers" 
           value={stats.supplierCount} 
           icon={<TrendingUp size={24} />} 
-          trend="+2" 
+          trend={stats.supplierCount > 0 ? "+2" : "0"} 
           color="#f59e0b" 
         />
         <StatCard 
           title="Pending Invoices" 
           value={stats.pendingInvoices} 
           icon={<AlertCircle size={24} />} 
-          trend="-3%" 
+          trend={stats.pendingInvoices > 0 ? "-3%" : "0%"} 
           color="#ef4444" 
         />
       </div>

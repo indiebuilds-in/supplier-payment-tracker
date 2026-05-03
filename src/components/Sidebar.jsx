@@ -1,8 +1,10 @@
 import React from 'react';
 import { LayoutDashboard, Users, FileText, CreditCard, Settings, LogOut } from 'lucide-react';
+import { useAppContext } from '../context/AppContext';
 import './Sidebar.css';
 
 const Sidebar = ({ activePage, setActivePage }) => {
+  const { logout } = useAppContext();
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
     { id: 'suppliers', label: 'Suppliers', icon: <Users size={20} /> },
@@ -31,11 +33,14 @@ const Sidebar = ({ activePage, setActivePage }) => {
       </nav>
 
       <div className="sidebar-footer">
-        <button className="nav-item">
+        <button 
+          className={`nav-item ${activePage === 'settings' ? 'active' : ''}`}
+          onClick={() => setActivePage('settings')}
+        >
           <Settings size={20} />
           <span>Settings</span>
         </button>
-        <button className="nav-item logout">
+        <button className="nav-item logout" onClick={() => logout()}>
           <LogOut size={20} />
           <span>Logout</span>
         </button>

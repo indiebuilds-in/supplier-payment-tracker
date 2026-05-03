@@ -6,6 +6,7 @@ import Suppliers from './pages/Suppliers';
 import Invoices from './pages/Invoices';
 import Payments from './pages/Payments';
 import Profile from './pages/Profile';
+import Settings from './pages/Settings';
 import Login from './pages/Login';
 import './App.css';
 
@@ -32,6 +33,7 @@ const MainApp = () => {
       case 'invoices': return <Invoices />;
       case 'payments': return <Payments />;
       case 'profile': return <Profile />;
+      case 'settings': return <Settings />;
       default: return <Dashboard />;
     }
   };
