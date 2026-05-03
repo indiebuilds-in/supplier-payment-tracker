@@ -73,7 +73,7 @@
   width: 36px;
   height: 36px;
   font-size: 1.2rem;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   display: flex;
@@ -81,6 +81,7 @@
   justify-content: center;
   cursor: pointer;
   transition: all 0.2s;
+  color: var(--text-primary);
 }
 
 .avatar-option:hover {

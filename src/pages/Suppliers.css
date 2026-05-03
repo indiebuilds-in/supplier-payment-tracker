@@ -61,7 +61,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
   padding: 8px 16px;
   border-radius: 8px;
@@ -73,7 +73,7 @@
 .list-search input {
   background: none;
   border: none;
-  color: white;
+  color: var(--text-primary);
   outline: none;
   width: 250px;
 }
@@ -177,11 +177,11 @@
 }
 
 .form-group input, .form-group select {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
   padding: 10px 14px;
   border-radius: 8px;
-  color: white;
+  color: var(--text-primary);
   outline: none;
 }
 
