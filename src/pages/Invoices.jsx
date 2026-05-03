@@ -4,7 +4,7 @@ import { Plus, Filter, Download } from 'lucide-react';
 import './Invoices.css';
 
 const Invoices = () => {
-  const { invoices, suppliers, addInvoice, markAsPaid } = useAppContext();
+  const { invoices, suppliers, addInvoice, markAsPaid, formatCurrency } = useAppContext();
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState({ supplierId: '', invoiceNumber: '', amount: '', dueDate: '' });
   const [filterStatus, setFilterStatus] = useState('All');
@@ -102,7 +102,7 @@ const Invoices = () => {
                 <td data-label="Invoice #" className="inv-num">#{inv.invoiceNumber}</td>
                 <td data-label="Supplier">{inv.supplierName}</td>
                 <td data-label="Due Date">{new Date(inv.dueDate).toLocaleDateString()}</td>
-                <td data-label="Amount" className="inv-amount-cell">${Number(inv.amount).toLocaleString()}</td>
+                <td data-label="Amount" className="inv-amount-cell">{formatCurrency(inv.amount)}</td>
                 <td data-label="Status">
                   <span className={`inv-status ${inv.status.toLowerCase()}`}>{inv.status}</span>
                 </td>

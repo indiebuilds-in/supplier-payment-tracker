@@ -4,7 +4,7 @@ import { CreditCard, Calendar, ArrowRight } from 'lucide-react';
 import './Payments.css';
 
 const Payments = () => {
-  const { payments, invoices } = useAppContext();
+  const { payments, invoices, formatCurrency } = useAppContext();
 
   return (
     <div className="payments-view">
@@ -37,7 +37,7 @@ const Payments = () => {
                     </div>
                     <div className="payment-amount">
                       <ArrowRight size={16} className="arrow" />
-                      <span>${Number(payment.amount).toLocaleString()}</span>
+                      <span>{formatCurrency(payment.amount)}</span>
                     </div>
                   </div>
                 </div>

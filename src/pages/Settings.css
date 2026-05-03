@@ -22,18 +22,13 @@
 }
 
 .settings-grid {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 20px;
-  overflow-x: auto;
-  padding-bottom: 20px;
-  align-items: stretch;
 }
 
 .settings-section {
-  flex: 0 0 350px;
   padding: 24px;
-  display: flex;
-  flex-direction: column;
 }
 
 .section-header {
@@ -254,39 +249,62 @@ input:checked + .slider:before {
 
 @media (max-width: 480px) {
   .settings-view {
-    gap: 16px;
+    gap: 12px;
     padding-bottom: 80px;
   }
   .settings-grid {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 10px;
   }
   .settings-section {
-    padding: 16px;
+    padding: 12px;
   }
   .section-header {
-    margin-bottom: 16px;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .section-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .section-header h3 {
+    font-size: 0.95rem;
   }
   .option-item {
-    flex-direction: column;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
     gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .option-item:last-child {
+    border-bottom: none;
+  }
+  .option-info h4 {
+    font-size: 0.85rem;
+  }
+  .option-info p {
+    font-size: 0.7rem;
+    line-height: 1.2;
   }
   .option-control {
-    width: 100%;
-    display: flex;
-    justify-content: flex-start;
+    width: auto;
   }
   .control-select {
-    width: 100%;
+    min-width: 80px;
+    font-size: 0.8rem;
+    padding: 4px 8px;
   }
   .multi-btn-group {
+    grid-column: span 2;
     width: 100%;
     justify-content: flex-start;
+    margin-top: 4px;
   }
   .control-btn-outline {
-    flex: 1;
-    text-align: center;
+    font-size: 0.75rem;
+    padding: 4px 8px;
   }
 }
 

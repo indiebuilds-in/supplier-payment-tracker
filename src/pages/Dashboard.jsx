@@ -152,7 +152,7 @@ const Dashboard = () => {
                     <span className="inv-supplier">{inv.supplierName}</span>
                     <span className="inv-number">{inv.invoiceNumber}</span>
                   </div>
-                  <div className="inv-amount">${Number(inv.amount).toLocaleString()}</div>
+                  <div className="inv-amount">{formatCurrency(inv.amount)}</div>
                   <div className={`inv-status ${inv.status.toLowerCase()}`}>{inv.status}</div>
                 </div>
               ))
@@ -229,7 +229,7 @@ const Dashboard = () => {
               {[1, 0.75, 0.5, 0.25, 0].map((perc, i) => (
                 <div key={i} style={{ borderTop: '1px dashed rgba(255,255,255,0.1)', height: 0, width: '100%', position: 'relative' }}>
                   <span style={{ position: 'absolute', left: '-50px', top: '-10px', fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'Inter, sans-serif' }}>
-                    ${((maxTotal * perc) / 1000).toFixed(1)}k
+                    {settings.currency.split(' ')[1].replace(/[()]/g, '')}{((maxTotal * perc) / 1000).toFixed(1)}k
                   </span>
                 </div>
               ))}

@@ -4,7 +4,7 @@ import { Plus, Search, Mail, Phone, MoreVertical, Upload } from 'lucide-react';
 import './Suppliers.css';
 
 const Suppliers = () => {
-  const { suppliers, addSupplier, addSuppliers, invoices, payments } = useAppContext();
+  const { suppliers, addSupplier, addSuppliers, invoices, payments, formatCurrency } = useAppContext();
   const [showModal, setShowModal] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', paymentTerms: '' });
@@ -235,15 +235,15 @@ const Suppliers = () => {
             <div className="supplier-stats-grid">
               <div className="stat-box">
                 <span className="stat-label">Total Invoiced</span>
-                <span className="stat-val">${stats.totalInvoiced.toLocaleString()}</span>
+                <span className="stat-val">{formatCurrency(stats.totalInvoiced)}</span>
               </div>
               <div className="stat-box">
                 <span className="stat-label">Total Paid</span>
-                <span className="stat-val text-success">${stats.totalPaid.toLocaleString()}</span>
+                <span className="stat-val text-success">{formatCurrency(stats.totalPaid)}</span>
               </div>
               <div className="stat-box">
                 <span className="stat-label">Total Due</span>
-                <span className="stat-val text-warning">${stats.totalDue.toLocaleString()}</span>
+                <span className="stat-val text-warning">{formatCurrency(stats.totalDue)}</span>
               </div>
               <div className="stat-box">
                 <span className="stat-label">Pending Invoices</span>
@@ -262,7 +262,7 @@ const Suppliers = () => {
                         <span className="mini-inv-date">{new Date(inv.dueDate).toLocaleDateString()}</span>
                       </div>
                       <div className="mini-inv-right">
-                        <span className="mini-inv-amount">${Number(inv.amount).toLocaleString()}</span>
+                        <span className="mini-inv-amount">{formatCurrency(inv.amount)}</span>
                         <span className={`inv-status ${inv.status.toLowerCase()}`}>{inv.status}</span>
                       </div>
                     </div>
