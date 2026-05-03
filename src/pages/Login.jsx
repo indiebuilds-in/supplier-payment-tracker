@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { auth, googleProvider, githubProvider } from '../firebase';
 import { signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
-import { Github } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import './Login.css';
 
 const Login = () => {
@@ -105,7 +105,7 @@ const Login = () => {
           </button>
 
           <button onClick={() => handleProviderSignIn(githubProvider)} className="login-btn github-btn">
-            <Github size={20} style={{ marginRight: '10px' }} />
+            <LogIn size={20} style={{ marginRight: '10px' }} />
             Sign in with GitHub
           </button>
         </div>
