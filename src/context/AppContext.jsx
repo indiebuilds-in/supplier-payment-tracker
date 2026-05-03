@@ -31,18 +31,22 @@ export const AppProvider = ({ children }) => {
   const [invoices, setInvoices] = useState([]);
   const [payments, setPayments] = useState([]);
 
-  // Settings State
-  const [settings, setSettings] = useState({
-    theme: 'dark',
-    compact: false,
-    language: 'English',
-    currency: 'USD ($)'
+  // Settings State with Persistence
+  const [settings, setSettings] = useState(() => {
+    const savedSettings = localStorage.getItem('appSettings');
+    return savedSettings ? JSON.parse(savedSettings) : {
+      theme: 'dark',
+      compact: false,
+      language: 'English',
+      currency: 'USD ($)'
+    };
   });
 
   useEffect(() => {
+    localStorage.setItem('appSettings', JSON.stringify(settings));
     document.documentElement.setAttribute('data-theme', settings.theme);
     document.documentElement.setAttribute('data-compact', settings.compact);
-  }, [settings.theme, settings.compact]);
+  }, [settings]);
 
   const t = (key) => translations[settings.language]?.[key] || translations['English'][key] || key;
   const formatCurrency = (amount) => {
