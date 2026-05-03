@@ -134,10 +134,26 @@
     width: auto;
     border-radius: 0;
   }
+  .mobile-only {
+    display: flex !important;
+  }
+  .desktop-only {
+    display: none !important;
+  }
   .nav-item.active {
     box-shadow: none;
     border-top: 2px solid var(--accent-primary);
     background: transparent;
     color: var(--accent-primary);
+  }
+}
+
+.mobile-only {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .desktop-only {
+    display: flex;
   }
 }

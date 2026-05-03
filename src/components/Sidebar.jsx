@@ -10,6 +10,7 @@ const Sidebar = ({ activePage, setActivePage }) => {
     { id: 'suppliers', label: t('suppliers'), icon: <Users size={20} /> },
     { id: 'invoices', label: t('invoices'), icon: <FileText size={20} /> },
     { id: 'payments', label: t('payments'), icon: <CreditCard size={20} /> },
+    { id: 'settings', label: t('settings'), icon: <Settings size={20} /> },
   ];
 
   return (
@@ -30,9 +31,14 @@ const Sidebar = ({ activePage, setActivePage }) => {
             <span>{item.label}</span>
           </button>
         ))}
+        {/* Only show logout in the main nav on mobile */}
+        <button className="nav-item logout mobile-only" onClick={() => logout()}>
+          <LogOut size={20} />
+          <span>{t('logout')}</span>
+        </button>
       </nav>
 
-      <div className="sidebar-footer">
+      <div className="sidebar-footer desktop-only">
         <button 
           className={`nav-item ${activePage === 'settings' ? 'active' : ''}`}
           onClick={() => setActivePage('settings')}
