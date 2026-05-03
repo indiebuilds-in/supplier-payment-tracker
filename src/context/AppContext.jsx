@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo, useState, useEffect } from 'react';
-import { collection, onSnapshot, addDoc, updateDoc, doc } from 'firebase/firestore';
+import { collection, onSnapshot, addDoc, updateDoc, doc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { db, auth } from '../firebase';
 
@@ -81,8 +81,15 @@ export const AppProvider = ({ children }) => {
     const unsubUser = onSnapshot(userDocRef, (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data();
-        if (data.settings) setSettings(data.settings);
-        if (data.profile) setUser(prev => ({ ...prev, ...data.profile }));
+        if (data.settings) {
+          setSettings(prev => JSON.stringify(prev) !== JSON.stringify(data.settings) ? data.settings : prev);
+        }
+        if (data.profile) {
+          setUser(prev => {
+            const updated = { ...prev, ...data.profile };
+            return JSON.stringify(prev) !== JSON.stringify(updated) ? updated : prev;
+          });
+        }
       }
     });
 
