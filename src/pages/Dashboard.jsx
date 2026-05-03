@@ -20,7 +20,7 @@ const StatCard = ({ title, value, icon, trend, color }) => (
 );
 
 const Dashboard = () => {
-  const { stats, invoices, payments, t, formatCurrency } = useAppContext();
+  const { stats, invoices, payments, settings, t, formatCurrency } = useAppContext();
 
   const [timeRange, setTimeRange] = useState('7');
   const [customRange, setCustomRange] = useState({ 
