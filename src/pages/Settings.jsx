@@ -23,6 +23,11 @@ const Settings = () => {
     triggerSaveFeedback();
   };
 
+  const handleSelectChange = (key, value) => {
+    setSettingsState(prev => ({ ...prev, [key]: value }));
+    triggerSaveFeedback();
+  };
+
   const triggerSaveFeedback = () => {
     setSaveStatus('Saving...');
     setTimeout(() => {
@@ -51,6 +56,9 @@ const Settings = () => {
       setTimeout(() => setSaveStatus(''), 2000);
     }, 1500);
   };
+
+  const languages = ['English', 'Spanish', 'French', 'German', 'Chinese', 'Japanese', 'Hindi', 'Arabic'];
+  const currencies = ['USD ($)', 'EUR (€)', 'GBP (£)', 'INR (₹)', 'JPY (¥)', 'CAD ($)', 'AUD ($)', 'CNY (¥)'];
 
   const sections = [
     {
@@ -81,8 +89,22 @@ const Settings = () => {
       title: 'General',
       icon: <Globe size={20} />,
       options: [
-        { label: 'Language', desc: 'Select your preferred language', key: 'language', type: 'select', value: settingsState.language },
-        { label: 'Currency', desc: 'Default currency for financial data', key: 'currency', type: 'select', value: settingsState.currency }
+        { 
+          label: 'Language', 
+          desc: 'Select your preferred language', 
+          key: 'language', 
+          type: 'dropdown', 
+          value: settingsState.language,
+          items: languages 
+        },
+        { 
+          label: 'Currency', 
+          desc: 'Default currency for financial data', 
+          key: 'currency', 
+          type: 'dropdown', 
+          value: settingsState.currency,
+          items: currencies 
+        }
       ]
     },
     {
@@ -130,7 +152,15 @@ const Settings = () => {
                       </label>
                     )}
                     {opt.type === 'link' && <button className="control-btn-link">View</button>}
-                    {opt.type === 'select' && <div className="control-select">{opt.value}</div>}
+                    {opt.type === 'dropdown' && (
+                      <select 
+                        className="control-select" 
+                        value={opt.value} 
+                        onChange={(e) => handleSelectChange(opt.key, e.target.value)}
+                      >
+                        {opt.items.map(item => <option key={item} value={item}>{item}</option>)}
+                      </select>
+                    )}
                     {opt.type === 'button' && (
                       <button className="control-btn-outline" onClick={opt.action}>
                         Action
