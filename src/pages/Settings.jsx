@@ -36,17 +36,46 @@ const Settings = () => {
     }, 800);
   };
 
-  const handleExport = () => {
-    const data = { suppliers, invoices, payments };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const convertToCSV = (data) => {
+    if (data.length === 0) return '';
+    const headers = Object.keys(data[0]);
+    const rows = data.map(obj => headers.map(header => JSON.stringify(obj[header] || '')).join(','));
+    return [headers.join(','), ...rows].join('\n');
+  };
+
+  const handleExport = (type) => {
+    let dataToExport = [];
+    let filename = '';
+
+    if (type === 'suppliers') {
+      dataToExport = suppliers;
+      filename = 'suppliers_export.csv';
+    } else if (type === 'invoices') {
+      dataToExport = invoices;
+      filename = 'invoices_export.csv';
+    } else {
+      dataToExport = payments;
+      filename = 'payments_export.csv';
+    }
+
+    if (dataToExport.length === 0) {
+      setSaveStatus(`No ${type} data to export`);
+      setTimeout(() => setSaveStatus(''), 2000);
+      return;
+    }
+
+    const csvData = convertToCSV(dataToExport);
+    const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `supplier-tracker-export-${new Date().toISOString().split('T')[0]}.json`;
+    link.setAttribute('download', filename);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    triggerSaveFeedback();
+    
+    setSaveStatus(`Exported ${type} to CSV`);
+    setTimeout(() => setSaveStatus(''), 2000);
   };
 
   const handleCloudSync = () => {
@@ -111,7 +140,16 @@ const Settings = () => {
       title: 'Data Management',
       icon: <Database size={20} />,
       options: [
-        { label: 'Export Data', desc: 'Download your payment and supplier history', type: 'button', action: handleExport },
+        { 
+          label: 'Export Data', 
+          desc: 'Download your data in CSV format', 
+          type: 'multi-export', 
+          actions: [
+            { label: 'Suppliers', fn: () => handleExport('suppliers') },
+            { label: 'Invoices', fn: () => handleExport('invoices') },
+            { label: 'Payments', fn: () => handleExport('payments') }
+          ] 
+        },
         { label: 'Cloud Sync', desc: 'Force a manual database synchronization', type: 'button', action: handleCloudSync }
       ]
     }
@@ -160,6 +198,15 @@ const Settings = () => {
                       >
                         {opt.items.map(item => <option key={item} value={item}>{item}</option>)}
                       </select>
+                    )}
+                    {opt.type === 'multi-export' && (
+                      <div className="multi-btn-group">
+                        {opt.actions.map((act, aIdx) => (
+                          <button key={aIdx} className="control-btn-outline sm" onClick={act.fn}>
+                            {act.label}
+                          </button>
+                        ))}
+                      </div>
                     )}
                     {opt.type === 'button' && (
                       <button className="control-btn-outline" onClick={opt.action}>

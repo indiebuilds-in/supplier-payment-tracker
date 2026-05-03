@@ -159,6 +159,16 @@ input:checked + .slider:before {
   cursor: pointer;
 }
 
+.control-btn-outline.sm {
+  padding: 4px 8px;
+  font-size: 0.75rem;
+}
+
+.multi-btn-group {
+  display: flex;
+  gap: 8px;
+}
+
 @media (max-width: 480px) {
   .settings-grid {
     grid-template-columns: 1fr;
