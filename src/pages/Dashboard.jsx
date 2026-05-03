@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { TrendingUp, Clock, CheckCircle, AlertCircle } from 'lucide-react';
-import { format, subDays, subMonths, isSameDay, isSameMonth } from 'date-fns';
+import { format, subDays, subMonths, isSameDay } from 'date-fns';
 import './Dashboard.css';
 
 const StatCard = ({ title, value, icon, trend, color }) => (
@@ -29,7 +29,6 @@ const Dashboard = () => {
   });
   const [selectedBar, setSelectedBar] = useState(null);
   const [hoveredBar, setHoveredBar] = useState(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const recentInvoices = invoices.slice(-5).reverse();
 
   const getChartData = () => {

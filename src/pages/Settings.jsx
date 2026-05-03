@@ -4,8 +4,6 @@ import { Bell, Shield, Eye, Globe, Database } from 'lucide-react';
 import './Settings.css';
 
 const Settings = () => {
-  const { user } = useAppContext();
-
   const settingsSections = [
     {
       title: 'Notifications',

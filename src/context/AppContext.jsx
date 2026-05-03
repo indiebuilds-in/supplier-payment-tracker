@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo, useState, useEffect } from 'react';
-import { collection, onSnapshot, addDoc, updateDoc, doc, setDoc } from 'firebase/firestore';
+import { collection, onSnapshot, addDoc, updateDoc, doc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { db, auth } from '../firebase';
 
@@ -61,7 +61,7 @@ export const AppProvider = ({ children }) => {
       unsubInvoices();
       unsubPayments();
     };
-  }, [user?.uid]);
+  }, [user?.uid, user]);
 
   const stats = useMemo(() => {
     const totalOutstanding = invoices
