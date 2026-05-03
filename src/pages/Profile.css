@@ -151,22 +151,37 @@
 
 @media (max-width: 768px) {
   .profile-header-section {
-    flex-direction: column;
-    text-align: center;
+    flex-direction: row;
+    text-align: left;
     align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+  }
+  .profile-avatar-large {
+    width: 60px;
+    height: 60px;
+    font-size: 1.5rem;
+    border-radius: 12px;
+  }
+  .profile-title h2 {
+    font-size: 1.25rem;
+    margin-bottom: 4px;
   }
   .profile-content {
-    padding: 20px;
+    padding: 16px;
+    padding-bottom: 80px;
   }
   .profile-title p {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
   }
   .profile-form {
     max-width: 100%;
+    gap: 16px;
   }
   .profile-form .form-row {
     grid-template-columns: 1fr;
-    gap: 0;
+    gap: 16px;
   }
   .form-actions {
     justify-content: stretch;
@@ -174,14 +189,20 @@
   .save-btn {
     width: 100%;
     justify-content: center;
+    padding: 10px;
   }
   .page-header {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
     gap: 12px;
   }
+  .page-header h1 {
+    font-size: 1.25rem;
+  }
   .action-btn-outline {
-    width: 100%;
-    justify-content: center;
+    width: auto;
+    padding: 6px 12px;
+    font-size: 0.8rem;
   }
 }
