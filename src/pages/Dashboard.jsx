@@ -20,7 +20,7 @@ const StatCard = ({ title, value, icon, trend, color }) => (
 );
 
 const Dashboard = () => {
-  const { stats, invoices, payments } = useAppContext();
+  const { stats, invoices, payments, t, formatCurrency } = useAppContext();
 
   const [timeRange, setTimeRange] = useState('7');
   const [customRange, setCustomRange] = useState({ 
@@ -109,28 +109,28 @@ const Dashboard = () => {
     <div className="dashboard-view">
       <div className="dashboard-grid">
         <StatCard 
-          title="Total Outstanding" 
-          value={`$${stats.totalOutstanding.toLocaleString()}`} 
+          title={t('totalOutstanding')} 
+          value={formatCurrency(stats.totalOutstanding)} 
           icon={<Clock size={24} />} 
           trend={stats.totalOutstanding > 0 ? "+12%" : "0%"} 
           color="#6366f1" 
         />
         <StatCard 
-          title="Total Paid" 
-          value={`$${stats.totalPaid.toLocaleString()}`} 
+          title={t('totalPaid')} 
+          value={formatCurrency(stats.totalPaid)} 
           icon={<CheckCircle size={24} />} 
           trend={stats.totalPaid > 0 ? "+8%" : "0%"} 
           color="#10b981" 
         />
         <StatCard 
-          title="Suppliers" 
+          title={t('suppliers')} 
           value={stats.supplierCount} 
           icon={<TrendingUp size={24} />} 
           trend={stats.supplierCount > 0 ? "+2" : "0"} 
           color="#f59e0b" 
         />
         <StatCard 
-          title="Pending Invoices" 
+          title={t('pending')} 
           value={stats.pendingInvoices} 
           icon={<AlertCircle size={24} />} 
           trend={stats.pendingInvoices > 0 ? "-3%" : "0%"} 

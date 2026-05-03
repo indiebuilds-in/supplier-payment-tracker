@@ -1,30 +1,44 @@
 import React, { useState } from 'react';
 import { Bell, Shield, Eye, Globe, Database, Check } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import { subDays } from 'date-fns';
 import './Settings.css';
 
 const Settings = () => {
-  const { suppliers, invoices, payments } = useAppContext();
+  const { suppliers, invoices, payments, settings, updateSettings, t } = useAppContext();
   const [saveStatus, setSaveStatus] = useState('');
-  
-  // Real State for Settings
-  const [settingsState, setSettingsState] = useState({
-    emailNotifications: true,
-    pushNotifications: false,
-    twoFactor: false,
-    darkMode: true,
-    compactView: false,
-    language: 'English',
-    currency: 'USD ($)'
-  });
+  const [showHistory, setShowHistory] = useState(false);
+
+  const [history] = useState([
+    { date: new Date().toLocaleString(), device: 'Chrome / Windows', location: 'Current Session' },
+    { date: subDays(new Date(), 1).toLocaleString(), device: 'Android App', location: 'New York, US' },
+    { date: subDays(new Date(), 3).toLocaleString(), device: 'Safari / iPhone', location: 'Mumbai, IN' }
+  ]);
 
   const handleToggle = (key) => {
-    setSettingsState(prev => ({ ...prev, [key]: !prev[key] }));
+    if (key === 'twoFactor') {
+      // Simulation for 2FA
+      triggerSaveFeedback();
+      return;
+    }
+    
+    // Map settings keys to AppContext keys
+    const map = {
+      darkMode: 'theme',
+      compactView: 'compact'
+    };
+    
+    const contextKey = map[key] || key;
+    const newValue = contextKey === 'theme' 
+      ? (settings.theme === 'dark' ? 'light' : 'dark')
+      : !settings[contextKey];
+
+    updateSettings({ [contextKey]: newValue });
     triggerSaveFeedback();
   };
 
   const handleSelectChange = (key, value) => {
-    setSettingsState(prev => ({ ...prev, [key]: value }));
+    updateSettings({ [key]: value });
     triggerSaveFeedback();
   };
 
@@ -86,36 +100,36 @@ const Settings = () => {
     }, 1500);
   };
 
-  const languages = ['English', 'Spanish', 'French', 'German', 'Chinese', 'Japanese', 'Hindi', 'Arabic'];
+  const languages = ['English', 'Spanish', 'French', 'Hindi'];
   const currencies = ['USD ($)', 'EUR (€)', 'GBP (£)', 'INR (₹)', 'JPY (¥)', 'CAD ($)', 'AUD ($)', 'CNY (¥)'];
 
   const sections = [
     {
-      title: 'Notifications',
+      title: t('notifications'),
       icon: <Bell size={20} />,
       options: [
-        { label: 'Email Notifications', desc: 'Receive daily payment reports via email', key: 'emailNotifications', type: 'toggle' },
-        { label: 'Push Notifications', desc: 'Get alerted on new invoices or approvals', key: 'pushNotifications', type: 'toggle' }
+        { label: 'Email Notifications', desc: 'Receive daily payment reports via email', key: 'emailNotifications', type: 'toggle', checked: true },
+        { label: 'Push Notifications', desc: 'Get alerted on new invoices or approvals', key: 'pushNotifications', type: 'toggle', checked: false }
       ]
     },
     {
       title: 'Security',
       icon: <Shield size={20} />,
       options: [
-        { label: 'Two-Factor Authentication', desc: 'Add an extra layer of security to your account', key: 'twoFactor', type: 'toggle' },
-        { label: 'Login History', desc: 'View your recent account activity', type: 'link' }
+        { label: 'Two-Factor Authentication', desc: 'Add an extra layer of security to your account', key: 'twoFactor', type: 'toggle', checked: false },
+        { label: 'Login History', desc: 'View your recent account activity', type: 'link', action: () => setShowHistory(true) }
       ]
     },
     {
       title: 'Appearance',
       icon: <Eye size={20} />,
       options: [
-        { label: 'Dark Mode', desc: 'Use the application in high-contrast dark theme', key: 'darkMode', type: 'toggle' },
-        { label: 'Compact View', desc: 'Show more data in less space', key: 'compactView', type: 'toggle' }
+        { label: 'Dark Mode', desc: 'Use the application in high-contrast dark theme', key: 'darkMode', type: 'toggle', checked: settings.theme === 'dark' },
+        { label: 'Compact View', desc: 'Show more data in less space', key: 'compactView', type: 'toggle', checked: settings.compact }
       ]
     },
     {
-      title: 'General',
+      title: t('general'),
       icon: <Globe size={20} />,
       options: [
         { 
@@ -123,7 +137,7 @@ const Settings = () => {
           desc: 'Select your preferred language', 
           key: 'language', 
           type: 'dropdown', 
-          value: settingsState.language,
+          value: settings.language,
           items: languages 
         },
         { 
@@ -131,7 +145,7 @@ const Settings = () => {
           desc: 'Default currency for financial data', 
           key: 'currency', 
           type: 'dropdown', 
-          value: settingsState.currency,
+          value: settings.currency,
           items: currencies 
         }
       ]
@@ -159,7 +173,7 @@ const Settings = () => {
     <div className="settings-view">
       <div className="page-header">
         <div className="header-info">
-          <h1>Settings</h1>
+          <h1>{t('settings')}</h1>
           {saveStatus && <span className="save-status"><Check size={14} /> {saveStatus}</span>}
         </div>
       </div>
@@ -183,13 +197,13 @@ const Settings = () => {
                       <label className="toggle-switch">
                         <input 
                           type="checkbox" 
-                          checked={settingsState[opt.key]} 
+                          checked={opt.checked} 
                           onChange={() => handleToggle(opt.key)}
                         />
                         <span className="slider"></span>
                       </label>
                     )}
-                    {opt.type === 'link' && <button className="control-btn-link">View</button>}
+                    {opt.type === 'link' && <button className="control-btn-link" onClick={opt.action}>View</button>}
                     {opt.type === 'dropdown' && (
                       <select 
                         className="control-select" 
@@ -220,6 +234,28 @@ const Settings = () => {
           </div>
         ))}
       </div>
+
+      {showHistory && (
+        <div className="modal-overlay" onClick={() => setShowHistory(false)}>
+          <div className="modal-content glass-panel animate-scale-in" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>Recent Login History</h3>
+              <button className="close-modal" onClick={() => setShowHistory(false)}>×</button>
+            </div>
+            <div className="history-list">
+              {history.map((item, i) => (
+                <div key={i} className="history-item">
+                  <div className="history-main">
+                    <span className="history-date">{item.date}</span>
+                    <span className="history-device">{item.device}</span>
+                  </div>
+                  <span className="history-location">{item.location}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

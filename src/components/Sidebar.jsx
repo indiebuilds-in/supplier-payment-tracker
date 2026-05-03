@@ -4,12 +4,12 @@ import { useAppContext } from '../context/AppContext';
 import './Sidebar.css';
 
 const Sidebar = ({ activePage, setActivePage }) => {
-  const { logout } = useAppContext();
+  const { logout, t } = useAppContext();
   const menuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
-    { id: 'suppliers', label: 'Suppliers', icon: <Users size={20} /> },
-    { id: 'invoices', label: 'Invoices', icon: <FileText size={20} /> },
-    { id: 'payments', label: 'Payments', icon: <CreditCard size={20} /> },
+    { id: 'dashboard', label: t('dashboard'), icon: <LayoutDashboard size={20} /> },
+    { id: 'suppliers', label: t('suppliers'), icon: <Users size={20} /> },
+    { id: 'invoices', label: t('invoices'), icon: <FileText size={20} /> },
+    { id: 'payments', label: t('payments'), icon: <CreditCard size={20} /> },
   ];
 
   return (
@@ -38,11 +38,11 @@ const Sidebar = ({ activePage, setActivePage }) => {
           onClick={() => setActivePage('settings')}
         >
           <Settings size={20} />
-          <span>Settings</span>
+          <span>{t('settings')}</span>
         </button>
         <button className="nav-item logout" onClick={() => logout()}>
           <LogOut size={20} />
-          <span>Logout</span>
+          <span>{t('logout')}</span>
         </button>
       </div>
     </aside>

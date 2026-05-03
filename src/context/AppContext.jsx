@@ -5,6 +5,24 @@ import { db, auth } from '../firebase';
 
 const AppContext = createContext();
 
+const translations = {
+  English: { dashboard: 'Dashboard', suppliers: 'Suppliers', invoices: 'Invoices', payments: 'Payments', settings: 'Settings', profile: 'Profile', logout: 'Logout', totalOutstanding: 'Total Outstanding', totalPaid: 'Total Paid', pending: 'Pending Invoices' },
+  Spanish: { dashboard: 'Tablero', suppliers: 'Proveedores', invoices: 'Facturas', payments: 'Pagos', settings: 'Ajustes', profile: 'Perfil', logout: 'Cerrar sesión', totalOutstanding: 'Total Pendiente', totalPaid: 'Total Pagado', pending: 'Facturas Pendientes' },
+  French: { dashboard: 'Tableau de bord', suppliers: 'Fournisseurs', invoices: 'Factures', payments: 'Paiements', settings: 'Paramètres', profile: 'Profil', logout: 'Déconnexion', totalOutstanding: 'Total Restant', totalPaid: 'Total Payé', pending: 'Factures en attente' },
+  Hindi: { dashboard: 'डैशबोर्ड', suppliers: 'आपूर्तिकर्ता', invoices: 'चालान', payments: 'भुगतान', settings: 'सेटिंग्स', profile: 'प्रोफ़ाइल', logout: 'लॉगआउट', totalOutstanding: 'कुल बकाया', totalPaid: 'कुल भुगतान', pending: 'लंबित चालान' }
+};
+
+const currencySymbols = {
+  'USD ($)': '$',
+  'EUR (€)': '€',
+  'GBP (£)': '£',
+  'INR (₹)': '₹',
+  'JPY (¥)': '¥',
+  'CAD ($)': '$',
+  'AUD ($)': '$',
+  'CNY (¥)': '¥'
+};
+
 export const AppProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
@@ -12,6 +30,25 @@ export const AppProvider = ({ children }) => {
   const [suppliers, setSuppliers] = useState([]);
   const [invoices, setInvoices] = useState([]);
   const [payments, setPayments] = useState([]);
+
+  // Settings State
+  const [settings, setSettings] = useState({
+    theme: 'dark',
+    compact: false,
+    language: 'English',
+    currency: 'USD ($)'
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', settings.theme);
+    document.documentElement.setAttribute('data-compact', settings.compact);
+  }, [settings.theme, settings.compact]);
+
+  const t = (key) => translations[settings.language]?.[key] || translations['English'][key] || key;
+  const formatCurrency = (amount) => {
+    const symbol = currencySymbols[settings.currency] || '$';
+    return `${symbol}${Number(amount).toLocaleString()}`;
+  };
 
   useEffect(() => {
     const unsubAuth = onAuthStateChanged(auth, (firebaseUser) => {
@@ -125,12 +162,15 @@ export const AppProvider = ({ children }) => {
   };
 
   const updateUser = async (newUserData) => {
-    // Optional: save to firestore as well
     setUser({ ...user, ...newUserData });
   };
 
   const logout = async () => {
     await signOut(auth);
+  };
+
+  const updateSettings = (newSettings) => {
+    setSettings(prev => ({ ...prev, ...newSettings }));
   };
 
   const value = {
@@ -145,7 +185,11 @@ export const AppProvider = ({ children }) => {
     addSupplier,
     addSuppliers,
     addInvoice,
-    markAsPaid
+    markAsPaid,
+    settings,
+    updateSettings,
+    t,
+    formatCurrency
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
