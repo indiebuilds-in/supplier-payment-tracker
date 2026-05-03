@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SupplierPaymentTracker</string>
+    <string name="title_activity_main">SupplierPaymentTracker</string>
+    <string name="package_name">com.indiebuilds.supplierpayment</string>
+    <string name="custom_url_scheme">com.indiebuilds.supplierpayment</string>
+</resources>

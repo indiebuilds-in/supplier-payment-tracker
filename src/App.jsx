@@ -6,11 +6,24 @@ import Suppliers from './pages/Suppliers';
 import Invoices from './pages/Invoices';
 import Payments from './pages/Payments';
 import Profile from './pages/Profile';
+import Login from './pages/Login';
 import './App.css';
 
 const MainApp = () => {
   const [activePage, setActivePage] = useState('dashboard');
-  const { user } = useAppContext();
+  const { user, loadingAuth } = useAppContext();
+
+  if (loadingAuth) {
+    return (
+      <div style={{ display: 'flex', height: '100vh', justifyContent: 'center', alignItems: 'center', color: 'white', background: 'var(--bg-primary)' }}>
+        <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Loading...</div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Login />;
+  }
 
   const renderPage = () => {
     switch (activePage) {
