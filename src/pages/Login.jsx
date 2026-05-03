@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { auth, googleProvider } from '../firebase';
+import { auth, googleProvider, githubProvider } from '../firebase';
 import { signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { Github } from 'lucide-react';
 import './Login.css';
 
 const Login = () => {
@@ -25,12 +26,16 @@ const Login = () => {
     }
   };
 
-  const handleGoogleSignIn = async () => {
+  const handleProviderSignIn = async (provider) => {
     setError('');
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithPopup(auth, provider);
     } catch (err) {
-      setError(err.message);
+      if (err.code === 'auth/account-exists-with-different-credential') {
+        setError('An account already exists with the same email address but different sign-in credentials. Try signing in using a provider you associated with this email previously.');
+      } else {
+        setError(err.message);
+      }
     }
   };
 
@@ -93,10 +98,17 @@ const Login = () => {
 
         <div className="login-divider"><span>OR</span></div>
 
-        <button onClick={handleGoogleSignIn} className="login-btn google-btn">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style={{width: '20px', marginRight: '10px'}} />
-          Sign in with Google
-        </button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
+          <button onClick={() => handleProviderSignIn(googleProvider)} className="login-btn google-btn">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style={{width: '20px', marginRight: '10px'}} />
+            Sign in with Google
+          </button>
+
+          <button onClick={() => handleProviderSignIn(githubProvider)} className="login-btn github-btn">
+            <Github size={20} style={{ marginRight: '10px' }} />
+            Sign in with GitHub
+          </button>
+        </div>
 
         {loginMethod === 'email' && (
           <p className="login-toggle" onClick={() => setIsRegistering(!isRegistering)}>

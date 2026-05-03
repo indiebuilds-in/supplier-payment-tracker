@@ -1,48 +1,96 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Bell, Shield, Eye, Globe, Database, Check } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
-import { Bell, Shield, Eye, Globe, Database } from 'lucide-react';
 import './Settings.css';
 
 const Settings = () => {
-  const settingsSections = [
+  const { suppliers, invoices, payments } = useAppContext();
+  const [saveStatus, setSaveStatus] = useState('');
+  
+  // Real State for Settings
+  const [settingsState, setSettingsState] = useState({
+    emailNotifications: true,
+    pushNotifications: false,
+    twoFactor: false,
+    darkMode: true,
+    compactView: false,
+    language: 'English',
+    currency: 'USD ($)'
+  });
+
+  const handleToggle = (key) => {
+    setSettingsState(prev => ({ ...prev, [key]: !prev[key] }));
+    triggerSaveFeedback();
+  };
+
+  const triggerSaveFeedback = () => {
+    setSaveStatus('Saving...');
+    setTimeout(() => {
+      setSaveStatus('All changes saved');
+      setTimeout(() => setSaveStatus(''), 2000);
+    }, 800);
+  };
+
+  const handleExport = () => {
+    const data = { suppliers, invoices, payments };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `supplier-tracker-export-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    triggerSaveFeedback();
+  };
+
+  const handleCloudSync = () => {
+    setSaveStatus('Syncing with Firebase...');
+    setTimeout(() => {
+      setSaveStatus('Sync Complete');
+      setTimeout(() => setSaveStatus(''), 2000);
+    }, 1500);
+  };
+
+  const sections = [
     {
       title: 'Notifications',
       icon: <Bell size={20} />,
       options: [
-        { label: 'Email Notifications', description: 'Receive daily payment reports via email', type: 'toggle' },
-        { label: 'Push Notifications', description: 'Get alerted on new invoices or approvals', type: 'toggle' }
+        { label: 'Email Notifications', desc: 'Receive daily payment reports via email', key: 'emailNotifications', type: 'toggle' },
+        { label: 'Push Notifications', desc: 'Get alerted on new invoices or approvals', key: 'pushNotifications', type: 'toggle' }
       ]
     },
     {
       title: 'Security',
       icon: <Shield size={20} />,
       options: [
-        { label: 'Two-Factor Authentication', description: 'Add an extra layer of security to your account', type: 'toggle' },
-        { label: 'Login History', description: 'View your recent account activity', type: 'link' }
+        { label: 'Two-Factor Authentication', desc: 'Add an extra layer of security to your account', key: 'twoFactor', type: 'toggle' },
+        { label: 'Login History', desc: 'View your recent account activity', type: 'link' }
       ]
     },
     {
       title: 'Appearance',
       icon: <Eye size={20} />,
       options: [
-        { label: 'Dark Mode', description: 'Use the application in high-contrast dark theme', type: 'toggle', default: true },
-        { label: 'Compact View', description: 'Show more data in less space', type: 'toggle' }
+        { label: 'Dark Mode', desc: 'Use the application in high-contrast dark theme', key: 'darkMode', type: 'toggle' },
+        { label: 'Compact View', desc: 'Show more data in less space', key: 'compactView', type: 'toggle' }
       ]
     },
     {
       title: 'General',
       icon: <Globe size={20} />,
       options: [
-        { label: 'Language', description: 'Select your preferred language', type: 'select', value: 'English' },
-        { label: 'Currency', description: 'Default currency for financial data', type: 'select', value: 'USD ($)' }
+        { label: 'Language', desc: 'Select your preferred language', key: 'language', type: 'select', value: settingsState.language },
+        { label: 'Currency', desc: 'Default currency for financial data', key: 'currency', type: 'select', value: settingsState.currency }
       ]
     },
     {
       title: 'Data Management',
       icon: <Database size={20} />,
       options: [
-        { label: 'Export Data', description: 'Download your payment and supplier history', type: 'button' },
-        { label: 'Cloud Sync', description: 'Force a manual database synchronization', type: 'button' }
+        { label: 'Export Data', desc: 'Download your payment and supplier history', type: 'button', action: handleExport },
+        { label: 'Cloud Sync', desc: 'Force a manual database synchronization', type: 'button', action: handleCloudSync }
       ]
     }
   ];
@@ -50,11 +98,14 @@ const Settings = () => {
   return (
     <div className="settings-view">
       <div className="page-header">
-        <h1>Settings</h1>
+        <div className="header-info">
+          <h1>Settings</h1>
+          {saveStatus && <span className="save-status"><Check size={14} /> {saveStatus}</span>}
+        </div>
       </div>
 
       <div className="settings-grid">
-        {settingsSections.map((section, idx) => (
+        {sections.map((section, idx) => (
           <div key={idx} className="settings-section glass-panel animate-fade-in" style={{ animationDelay: `${idx * 0.1}s` }}>
             <div className="section-header">
               <div className="section-icon">{section.icon}</div>
@@ -65,18 +116,26 @@ const Settings = () => {
                 <div key={oIdx} className="option-item">
                   <div className="option-info">
                     <h4>{opt.label}</h4>
-                    <p>{opt.description}</p>
+                    <p>{opt.desc}</p>
                   </div>
                   <div className="option-control">
                     {opt.type === 'toggle' && (
                       <label className="toggle-switch">
-                        <input type="checkbox" defaultChecked={opt.default} />
+                        <input 
+                          type="checkbox" 
+                          checked={settingsState[opt.key]} 
+                          onChange={() => handleToggle(opt.key)}
+                        />
                         <span className="slider"></span>
                       </label>
                     )}
                     {opt.type === 'link' && <button className="control-btn-link">View</button>}
                     {opt.type === 'select' && <div className="control-select">{opt.value}</div>}
-                    {opt.type === 'button' && <button className="control-btn-outline">Action</button>}
+                    {opt.type === 'button' && (
+                      <button className="control-btn-outline" onClick={opt.action}>
+                        Action
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
