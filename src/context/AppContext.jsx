@@ -31,22 +31,18 @@ export const AppProvider = ({ children }) => {
   const [invoices, setInvoices] = useState([]);
   const [payments, setPayments] = useState([]);
 
-  // Settings State with Persistence
-  const [settings, setSettings] = useState(() => {
-    const savedSettings = localStorage.getItem('appSettings');
-    return savedSettings ? JSON.parse(savedSettings) : {
-      theme: 'dark',
-      compact: false,
-      language: 'English',
-      currency: 'USD ($)'
-    };
+  // Settings State with Firestore and localStorage Fallback
+  const [settings, setSettings] = useState({
+    theme: 'dark',
+    compact: false,
+    language: 'English',
+    currency: 'USD ($)'
   });
 
   useEffect(() => {
-    localStorage.setItem('appSettings', JSON.stringify(settings));
     document.documentElement.setAttribute('data-theme', settings.theme);
     document.documentElement.setAttribute('data-compact', settings.compact);
-  }, [settings]);
+  }, [settings.theme, settings.compact]);
 
   const t = (key) => translations[settings.language]?.[key] || translations['English'][key] || key;
   const formatCurrency = (amount) => {
@@ -59,12 +55,8 @@ export const AppProvider = ({ children }) => {
       if (firebaseUser) {
         setUser({
           uid: firebaseUser.uid,
-          name: firebaseUser.displayName || firebaseUser.phoneNumber || 'User',
+          name: firebaseUser.displayName || 'User',
           email: firebaseUser.email || '',
-          phone: firebaseUser.phoneNumber || '',
-          role: 'Finance Manager',
-          department: 'Finance & Accounting',
-          location: 'HQ',
           avatarText: (firebaseUser.displayName || 'U').substring(0, 2).toUpperCase()
         });
       } else {
@@ -79,12 +71,22 @@ export const AppProvider = ({ children }) => {
     return () => unsubAuth();
   }, []);
 
+  // Fetch and Sync User Settings/Profile from Firestore
   useEffect(() => {
     if (!user) return;
     
-    // Scope everything to the specific user's document
     const userDocRef = doc(db, 'users', user.uid);
 
+    // Listen to User Profile & Settings
+    const unsubUser = onSnapshot(userDocRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        if (data.settings) setSettings(data.settings);
+        if (data.profile) setUser(prev => ({ ...prev, ...data.profile }));
+      }
+    });
+
+    // Listen to Sub-collections
     const unsubSuppliers = onSnapshot(collection(userDocRef, 'suppliers'), (snapshot) => {
       setSuppliers(snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })));
     });
@@ -98,11 +100,12 @@ export const AppProvider = ({ children }) => {
     });
 
     return () => {
+      unsubUser();
       unsubSuppliers();
       unsubInvoices();
       unsubPayments();
     };
-  }, [user?.uid, user]);
+  }, [user?.uid]);
 
   const stats = useMemo(() => {
     const totalOutstanding = invoices
@@ -123,58 +126,48 @@ export const AppProvider = ({ children }) => {
 
   const addSupplier = async (supplier) => {
     if (!user) return;
-    try {
-      await addDoc(collection(doc(db, 'users', user.uid), 'suppliers'), supplier);
-    } catch (err) {
-      console.error("Error adding supplier: ", err);
-    }
+    await addDoc(collection(doc(db, 'users', user.uid), 'suppliers'), supplier);
   };
 
   const addSuppliers = async (newSuppliers) => {
     if (!user) return;
-    try {
-      for (const s of newSuppliers) {
-        await addDoc(collection(doc(db, 'users', user.uid), 'suppliers'), s);
-      }
-    } catch (err) {
-      console.error("Error adding suppliers: ", err);
+    const userRef = doc(db, 'users', user.uid);
+    for (const s of newSuppliers) {
+      await addDoc(collection(userRef, 'suppliers'), s);
     }
   };
 
   const addInvoice = async (invoice) => {
     if (!user) return;
-    try {
-      await addDoc(collection(doc(db, 'users', user.uid), 'invoices'), { ...invoice, status: 'Pending' });
-    } catch (err) {
-      console.error("Error adding invoice: ", err);
-    }
+    await addDoc(collection(doc(db, 'users', user.uid), 'invoices'), { ...invoice, status: 'Pending' });
   };
 
   const markAsPaid = async (invoiceId, paymentDetails) => {
     if (!user) return;
-    try {
-      const userRef = doc(db, 'users', user.uid);
-      await updateDoc(doc(userRef, 'invoices', invoiceId), { status: 'Paid' });
-      await addDoc(collection(userRef, 'payments'), { 
-        ...paymentDetails, 
-        invoiceId, 
-        date: new Date().toISOString() 
-      });
-    } catch (err) {
-      console.error("Error processing payment: ", err);
-    }
+    const userRef = doc(db, 'users', user.uid);
+    await updateDoc(doc(userRef, 'invoices', invoiceId), { status: 'Paid' });
+    await addDoc(collection(userRef, 'payments'), { 
+      ...paymentDetails, 
+      invoiceId, 
+      date: new Date().toISOString() 
+    });
   };
 
   const updateUser = async (newUserData) => {
-    setUser({ ...user, ...newUserData });
+    if (!user) return;
+    const userDocRef = doc(db, 'users', user.uid);
+    await setDoc(userDocRef, { profile: newUserData }, { merge: true });
+  };
+
+  const updateSettings = async (newSettings) => {
+    if (!user) return;
+    const userDocRef = doc(db, 'users', user.uid);
+    const updatedSettings = { ...settings, ...newSettings };
+    await setDoc(userDocRef, { settings: updatedSettings }, { merge: true });
   };
 
   const logout = async () => {
     await signOut(auth);
-  };
-
-  const updateSettings = (newSettings) => {
-    setSettings(prev => ({ ...prev, ...newSettings }));
   };
 
   const value = {
